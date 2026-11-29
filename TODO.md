@@ -1,0 +1,63 @@
+# TODO — Cohérence Cardiaque (web)
+
+## À faire
+
+### Déploiement
+- [ ] Activer Pages sur `train-your-heart` (Settings › Pages › Source : GitHub Actions)
+- [ ] Tester l'installation PWA sur un vrai Android, un iPhone et macOS (Safari › Ajouter au Dock)
+
+### Validation sur appareils réels
+- [ ] Mesurer les images/s sur un téléphone d'entrée de gamme avec GPU (le mode Auto devrait rester en Haute avec réduction adaptative)
+- [ ] iPhone : son avec le bouton silencieux activé (`navigator.audioSession`), ambiance personnelle via Web Audio
+- [ ] Android : signaux sonores écran verrouillé ou app en arrière-plan
+
+### Plus tard (sur demande)
+- [ ] Mode yeux fermés : souffle sonore qui suit la respiration, vibration aux changements de phase (Android)
+- [ ] Rappels « 365 » (3 fois/jour, 5 min)
+- [ ] Historique minimal des séances
+- [ ] Élaguer : Aurore / Aurore réaliste font doublon
+- [ ] Play Store via TWA ou Capacitor
+
+## Fait
+
+### Portage web (2026-11-29)
+- [x] Projet web autonome depuis les sources Electron V21, Electron retiré
+- [x] Code mort supprimé : `shaders.js`, `WebGLBackground.jsx`, chargement de textures jamais lues par les shaders
+- [x] GPU : `powerPreference: 'high-performance'`, badge affichant le GPU réel ou le rendu logiciel, restauration après perte de contexte, libération des ressources GL
+- [x] Correctif orbe ovale (shaders classique et étoile sans correction d'aspect)
+- [x] PWA : manifest, icônes 192/512/maskable, service worker hors-ligne dès la 1re visite
+- [x] Wake lock pendant la séance ; init audio dans le geste utilisateur (iOS)
+- [x] Médias personnels persistés dans IndexedDB (image, vidéo, sons) + nettoyage des orphelins
+- [x] Profil courant conservé entre les visites
+- [x] Suppression du contournement « reset du thème en fin de séance » (sortie testée 6× avec vidéo locale, sans plantage)
+- [x] Contrôles de séance révélés au tap (événements pointer) ; bouton plein écran masqué si non supporté
+- [x] Workflow GitHub Actions → Pages
+
+### Correctifs issus de la review (2026-11-29)
+- [x] Grillons (Nuit désert) 84× trop forts → niveau visé exact (mesuré)
+- [x] Notes tenues 6× trop fortes et pulsées → niveau exact, trémolo ±20 % (mesuré)
+- [x] Volumes : un seul point d'application par bus, courbe v² constante
+- [x] Horloge de respiration pure (`breath.js`, 6 tests) : plus de dérive, séance en cycles entiers, reprise au point exact
+- [x] Signaux programmés sur l'horloge audio (`session.js`), annulés proprement en pause, son de départ
+- [x] Sons personnels via Web Audio (signaux décodés, ambiance en flux) ; `audioSession` iOS
+- [x] Décompte 3 s avec fondu d'entrée de l'ambiance ; gong, fondu et écran de fin
+- [x] Orbe dans un petit canvas net (DPR plafonné), déplacé par le compositeur ; halo corrigé (double alpha)
+- [x] Fonds statiques rendus une fois ; fond figé en pause
+- [x] Étoiles en grille (coût constant, tailles en pixels) : Désert/Cosmos ×15 en rendu logiciel
+- [x] Trace défilante (onde), identique en portrait et paysage, sans filtre de flou
+- [x] Sans GPU : niveaux de qualité (Haute / Économie / Minimale / sans WebGL), résolution adaptative, repli CSS + orbe 2D
+- [x] « Réduire les animations » respecté (fond figé, particules coupées)
+- [x] Cibles tactiles 44 px, curseurs pointer + clavier, aria-labels, raccourcis (Espace, Échap, F, M), `100dvh`
+- [x] Profils : mettre à jour, enregistrer sous, suppression confirmée
+- [x] Libellés sans promesse d'effet ; binaural signalé « casque » ; rythmes groupés (cohérence / autres)
+- [x] Vidéo YouTube/Vimeo dimensionnée au plus juste (au lieu de 300 % de l'écran)
+- [x] Code découpé : config, audio, session, breath, gpu, shaders `.glsl`, composants
+
+### Internationalisation et nom (2026-11-29)
+- [x] App renommée « Train your heart » (dépôt `train-your-heart`)
+- [x] FR/EN : textes de l'interface (`locales.js`), libellés de données bilingues (`config.js`), langue du navigateur + bouton FR/EN, `<html lang>` à jour
+- [x] Tests : mêmes clés et variables dans chaque langue, libellés de config complets, pluriels
+
+### One-shots
+- [x] 2026-11-29 — Review complète (code, audio mesuré, UI mobile)
+- [x] 2026-11-29 — Page blanche au double-clic : JS/CSS intégrés dans `dist/index.html` (fonctionne en file://), message explicite sur le gabarit source
