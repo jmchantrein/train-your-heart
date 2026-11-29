@@ -23,7 +23,7 @@ export const VerticalSlider = ({ value, min, max, onChange, label, color = 'bg-i
   return (
     // zone de saisie élargie (px-3) autour d'une piste fine
     <div role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={Math.round(value)}
-      className="px-3 py-1 cursor-pointer touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded"
+      className="px-3 py-1 cursor-pointer touch-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60 rounded-sm"
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); fromPointer(e); }}
       onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) fromPointer(e); }}
       onKeyDown={onKeyDown}>
@@ -48,7 +48,7 @@ export const SessionSidebar = ({ profile, update, onVolume, visible }) => {
   const supportsColor = ['classic', 'crystal'].includes(profile.orbStyle);
   const showOrb = profile.showOrb !== false;
   return (
-    <div className={`fixed right-0 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-xl z-50 flex flex-col items-center py-3 px-2 rounded-l-2xl max-h-[100dvh] overflow-y-auto transition-all duration-500 ${visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 pointer-events-none'}`}
+    <div className={`fixed right-0 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-xl z-50 flex flex-col items-center py-3 px-2 rounded-l-2xl max-h-dvh overflow-y-auto transition-all duration-500 ${visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 pointer-events-none'}`}
       aria-hidden={!visible}>
       <button onClick={() => update('masterMuted', !profile.masterMuted)} aria-label={t(profile.masterMuted ? 'sidebar.unmute' : 'sidebar.mute')} aria-pressed={profile.masterMuted}
         className={`p-2 pointer-coarse:p-3 rounded-xl mb-2 ${profile.masterMuted ? 'bg-red-500/30 text-red-400' : 'bg-white/20 text-white'}`}>

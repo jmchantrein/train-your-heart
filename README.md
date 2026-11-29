@@ -49,6 +49,8 @@ Pour activer l'accélération matérielle si le badge indique « Sans GPU » :
 
 ## Développement
 
+Node ≥ 22.12 (Vite 8). Stack : React 19, Vite 8, Tailwind 4.
+
 ```bash
 npm install
 npm run dev       # serveur de dev

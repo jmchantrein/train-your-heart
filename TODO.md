@@ -60,5 +60,6 @@
 - [x] Tests : mêmes clés et variables dans chaque langue, libellés de config complets, pluriels
 
 ### One-shots
+- [x] 2026-11-29 — Dernières versions : React 19, Vite 8, Tailwind 4 (plugin Vite, styles de base en `@layer base`), lucide 1.x (icône YouTube remplacée), deploy-pages v5, Node 24 en CI
 - [x] 2026-11-29 — Review complète (code, audio mesuré, UI mobile)
 - [x] 2026-11-29 — Page blanche au double-clic : JS/CSS intégrés dans `dist/index.html` (fonctionne en file://), message explicite sur le gabarit source

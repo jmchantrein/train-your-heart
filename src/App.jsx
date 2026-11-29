@@ -26,9 +26,9 @@ const RenderBadge = ({ tier }) => {
   const { t } = useI18n();
   const gpu = detectGpu();
   const q = t(`tier.${tier}`).toLowerCase();
-  if (!gpu.webgl) return <span className="inline-block mt-2 px-2 py-1 bg-amber-500/20 text-amber-200 text-xs rounded">{t('badge.noWebgl')}</span>;
-  if (gpu.software) return <span className="inline-block mt-2 px-2 py-1 bg-amber-500/20 text-amber-200 text-xs rounded" title={gpu.renderer}>{t('badge.software', { q })}</span>;
-  return <span className="inline-block mt-2 px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded" title={gpu.renderer}>{t('badge.gpu', { q })}</span>;
+  if (!gpu.webgl) return <span className="inline-block mt-2 px-2 py-1 bg-amber-500/20 text-amber-200 text-xs rounded-sm">{t('badge.noWebgl')}</span>;
+  if (gpu.software) return <span className="inline-block mt-2 px-2 py-1 bg-amber-500/20 text-amber-200 text-xs rounded-sm" title={gpu.renderer}>{t('badge.software', { q })}</span>;
+  return <span className="inline-block mt-2 px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-sm" title={gpu.renderer}>{t('badge.gpu', { q })}</span>;
 };
 
 export default function App() {
@@ -218,7 +218,7 @@ export default function App() {
     const theme = THEME_PRESETS[profile.theme] || THEME_PRESETS.ocean;
     const perMin = Math.round((60 / plan.cycle) * 10) / 10;
     return (
-      <div className="relative h-[100dvh] overflow-y-auto font-sans">
+      <div className="relative h-dvh overflow-y-auto font-sans">
         <div className="fixed inset-0">{background()}</div>
         <main className="relative z-10 flex flex-col items-center justify-center min-h-full p-6">
           <div className="text-center mb-8">
@@ -247,18 +247,18 @@ export default function App() {
           </div>
 
           <button onClick={startSession} className="group relative w-24 h-24 mb-8" aria-label={t('home.start')}>
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-80 group-hover:opacity-100 transition-opacity" />
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 blur-xl opacity-40 group-hover:opacity-60 transition-opacity" />
+            <div className="absolute inset-0 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 opacity-80 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 rounded-full bg-linear-to-br from-indigo-500 to-purple-600 blur-xl opacity-40 group-hover:opacity-60 transition-opacity" />
             <div className="relative flex items-center justify-center h-full"><Play size={40} className="text-white ml-1" fill="white" aria-hidden="true" /></div>
           </button>
 
           <div className="flex gap-4">
-            <button onClick={() => setView('settings')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur rounded-full text-white/80"><SettingsIcon size={18} aria-hidden="true" /> {t('nav.settings')}</button>
-            <button onClick={() => setView('profiles')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur rounded-full text-white/80"><Heart size={18} aria-hidden="true" /> {t('nav.profiles')}</button>
+            <button onClick={() => setView('settings')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/80"><SettingsIcon size={18} aria-hidden="true" /> {t('nav.settings')}</button>
+            <button onClick={() => setView('profiles')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/80"><Heart size={18} aria-hidden="true" /> {t('nav.profiles')}</button>
           </div>
-          {fullscreenButton('fixed top-4 right-4 p-3 bg-black/30 backdrop-blur rounded-full text-white/60 hover:text-white hover:bg-black/50 transition-colors z-50')}
+          {fullscreenButton('fixed top-4 right-4 p-3 bg-black/30 backdrop-blur-sm rounded-full text-white/60 hover:text-white hover:bg-black/50 transition-colors z-50')}
           <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} aria-label={t('lang.switch')} title={t('lang.switch')}
-            className="fixed top-4 left-4 px-3 py-2.5 bg-black/30 backdrop-blur rounded-full text-sm text-white/70 hover:text-white hover:bg-black/50 z-50">
+            className="fixed top-4 left-4 px-3 py-2.5 bg-black/30 backdrop-blur-sm rounded-full text-sm text-white/70 hover:text-white hover:bg-black/50 z-50">
             {lang === 'fr' ? 'EN' : 'FR'}
           </button>
         </main>
@@ -272,7 +272,7 @@ export default function App() {
     const complete = sessionState === 'complete';
     const fade = controlsVisible ? 'opacity-100' : 'opacity-0 pointer-events-none';
     return (
-      <div className="relative h-[100dvh] overflow-hidden font-sans" style={{ cursor: controlsVisible ? 'auto' : 'none' }}>
+      <div className="relative h-dvh overflow-hidden font-sans" style={{ cursor: controlsVisible ? 'auto' : 'none' }}>
         {background(paused)}
         <Orb getFrame={getFrame} cycleDuration={plan.cycle} orbStyle={profile.orbStyle} orbSize={profile.orbSize || 1} orbColor={profile.orbColor}
           showOrb={profile.showOrb !== false} showTrace={profile.showTrace} tier={tier} />
@@ -281,9 +281,9 @@ export default function App() {
 
         <div className="relative z-10 flex flex-col h-full">
           <div className={`flex justify-between items-center p-4 sm:p-6 transition-opacity duration-500 ${fade}`}>
-            <button onClick={stopSession} className="p-3 bg-black/30 backdrop-blur rounded-full text-white/80 hover:text-white" aria-label={t('session.quit')}><ChevronLeft size={24} /></button>
+            <button onClick={stopSession} className="p-3 bg-black/30 backdrop-blur-sm rounded-full text-white/80 hover:text-white" aria-label={t('session.quit')}><ChevronLeft size={24} /></button>
             {profile.showTimer && !complete && (
-              <div className="bg-black/30 backdrop-blur rounded-2xl px-6 py-2" aria-label={t('session.remaining')}>
+              <div className="bg-black/30 backdrop-blur-sm rounded-2xl px-6 py-2" aria-label={t('session.remaining')}>
                 <div className="text-3xl font-light text-white tabular-nums">{formatTime(hud.remaining)}</div>
               </div>
             )}
@@ -297,11 +297,11 @@ export default function App() {
                 <div className="text-white/70 mt-2">{t('session.settle')}</div>
               </div>
             )}
-            {paused && <div className="text-2xl font-light text-white/80 bg-black/30 backdrop-blur rounded-2xl px-6 py-3">{t('session.paused')}</div>}
+            {paused && <div className="text-2xl font-light text-white/80 bg-black/30 backdrop-blur-sm rounded-2xl px-6 py-3">{t('session.paused')}</div>}
           </div>
 
           {complete && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-black/30 backdrop-blur-sm">
+            <div className="absolute inset-0 z-20 flex items-center justify-center p-6 bg-black/30 backdrop-blur-xs">
               <div className="bg-slate-900/80 border border-white/10 rounded-3xl p-8 text-center max-w-sm w-full" role="dialog" aria-label={t('session.done')}>
                 <div className="text-4xl mb-3" aria-hidden="true">🙏</div>
                 <h2 className="text-2xl font-light text-white mb-1">{t('session.done')}</h2>
@@ -316,7 +316,7 @@ export default function App() {
 
           {profile.showInstructions && !complete && hud.countdown === 0 && (
             <div className="text-center mb-8" aria-live="polite">
-              <div className="inline-block bg-black/30 backdrop-blur rounded-2xl px-8 py-4">
+              <div className="inline-block bg-black/30 backdrop-blur-sm rounded-2xl px-8 py-4">
                 <p className="text-3xl font-light text-white">{t(`phase.${hud.phase}`)}</p>
                 <p className="text-sm text-white/60 mt-2">{t('session.cycleOf', { i: Math.min(hud.cycle + 1, plan.cycles), n: plan.cycles })}</p>
               </div>
@@ -325,14 +325,14 @@ export default function App() {
           {profile.showProgressBar && (
             <div className={`px-6 mb-4 transition-opacity duration-500 ${fade}`}>
               <div className="h-1 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(100 - (hud.remaining / plan.length) * 100)}>
-                <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full" style={{ width: `${100 - (hud.remaining / plan.length) * 100}%` }} />
+                <div className="h-full bg-linear-to-r from-indigo-500 to-purple-500 rounded-full" style={{ width: `${100 - (hud.remaining / plan.length) * 100}%` }} />
               </div>
             </div>
           )}
           {!complete && (
             <div className={`flex justify-center gap-4 pb-8 transition-opacity duration-500 ${fade}`}>
-              {fullscreenButton('p-4 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full text-white', 24)}
-              <button onClick={togglePause} className="p-5 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full text-white" aria-label={t(paused ? 'session.resume' : 'session.pause')}>
+              {fullscreenButton('p-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-full text-white', 24)}
+              <button onClick={togglePause} className="p-5 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-full text-white" aria-label={t(paused ? 'session.resume' : 'session.pause')}>
                 {paused ? <Play size={32} /> : <Pause size={32} />}
               </button>
             </div>
@@ -373,7 +373,7 @@ export default function App() {
 
   // ================================================================== PROFILS
   return (
-    <div className="flex flex-col h-[100dvh] bg-slate-900 font-sans">
+    <div className="flex flex-col h-dvh bg-slate-900 font-sans">
       <div className="flex items-center justify-between p-4 border-b border-white/10">
         <button onClick={() => setView('home')} className="p-2 text-white/70" aria-label={t('nav.back')}><ChevronLeft size={24} /></button>
         <h1 className="text-lg font-medium text-white/90">{t('profiles.title')}</h1>

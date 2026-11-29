@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Play, Palette, Image, Youtube, Upload, Music, Gauge, Save, Plus, Minus, Sparkles, Wind, Volume2, Eye, Cpu } from 'lucide-react';
+import { ChevronLeft, Play, Palette, Image, Clapperboard, Upload, Music, Gauge, Save, Plus, Minus, Sparkles, Wind, Volume2, Eye, Cpu } from 'lucide-react';
 import { THEME_PRESETS, ORB_STYLES, TRANSITION_SOUNDS, AMBIENT_SOUNDS, RHYTHM_PRESETS, FOREGROUND_OPTIONS, QUALITY_OPTIONS } from '../config';
 import { Background, Foreground } from './Background';
 import { drawOrb2D } from '../orb2d';
@@ -11,7 +11,7 @@ import { useI18n } from '../i18n';
 const Toggle = ({ on, onClick, label }) => (
   <button onClick={onClick} role="switch" aria-checked={on} aria-label={label}
     className={`w-12 h-7 rounded-full shrink-0 ${on ? 'bg-indigo-500' : 'bg-white/20'}`}>
-    <div className={`w-5 h-5 rounded-full bg-white shadow transition ${on ? 'translate-x-6' : 'translate-x-1'}`} />
+    <div className={`w-5 h-5 rounded-full bg-white shadow-sm transition ${on ? 'translate-x-6' : 'translate-x-1'}`} />
   </button>
 );
 
@@ -39,7 +39,7 @@ const LivePreview = ({ profile, media, tier }) => {
       <div className="relative w-full rounded-xl overflow-hidden border border-white/20 bg-black" style={{ height: 160 }}>
         <Background type={profile.background} animationSpeed={profile.animationSpeed} customImageUrl={media.image} customVideoUrl={media.video} tier={tier} paused={isScrolled} />
         {!isScrolled && <Foreground type={profile.foreground} tier={tier} />}
-        <span className="absolute bottom-2 left-2 text-xs text-white/60 bg-black/40 px-2 py-1 rounded">{t(`tier.${tier}`)}{isScrolled ? ` · ${t('preview.still')}` : ''}</span>
+        <span className="absolute bottom-2 left-2 text-xs text-white/60 bg-black/40 px-2 py-1 rounded-sm">{t(`tier.${tier}`)}{isScrolled ? ` · ${t('preview.still')}` : ''}</span>
       </div>
     </div>
   );
@@ -100,7 +100,7 @@ export const Settings = ({ profile, update, setProfile, media, uploadMedia, tier
   const selectedAmbient = AMBIENT_SOUNDS[profile.ambientSound];
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-slate-900 font-sans">
+    <div className="flex flex-col h-dvh bg-slate-900 font-sans">
       <div className="flex items-center justify-between p-4 border-b border-white/10">
         <button onClick={() => { stopPreview(); onBack(); }} className="p-2 text-white/70" aria-label={t('nav.back')}><ChevronLeft size={24} /></button>
         <h1 className="text-lg font-medium text-white/90">{t('settings.title')}</h1>
@@ -121,7 +121,7 @@ export const Settings = ({ profile, update, setProfile, media, uploadMedia, tier
           <div className="space-y-4">
             <LivePreview profile={profile} media={media} tier={tier} />
             <button onClick={() => { stopPreview(); onStart(); }}
-              className="w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-medium rounded-xl flex items-center justify-center gap-2 hover:from-indigo-600 hover:to-purple-600 transition-all">
+              className="w-full py-4 bg-linear-to-r from-indigo-500 to-purple-500 text-white font-medium rounded-xl flex items-center justify-center gap-2 hover:from-indigo-600 hover:to-purple-600 transition-all">
               <Play size={20} aria-hidden="true" /> {t('themes.startWith')}
             </button>
             <div className="grid grid-cols-2 gap-3">
@@ -142,7 +142,7 @@ export const Settings = ({ profile, update, setProfile, media, uploadMedia, tier
                   placeholder={t(isLocalMedia(profile.customImageUrl) ? 'custom.localSaved' : 'custom.imagePlaceholder')}
                   value={isLocalMedia(profile.customImageUrl) ? '' : (profile.customImageUrl || '')}
                   onChange={(e) => update('customImageUrl', e.target.value)}
-                  className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan-400" />
+                  className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-hidden focus:border-cyan-400" />
                 <div className="flex gap-2 mt-2">
                   <label className="flex-1 px-3 py-2.5 bg-cyan-500/20 text-cyan-400 text-xs rounded-lg text-center cursor-pointer hover:bg-cyan-500/30 flex items-center justify-center gap-1 focus-within:ring-2 focus-within:ring-cyan-400">
                     <Upload size={12} aria-hidden="true" /> {t('custom.browse')}
@@ -155,12 +155,12 @@ export const Settings = ({ profile, update, setProfile, media, uploadMedia, tier
               </div>
 
               <div className="p-4 bg-white/5 rounded-xl">
-                <div className="flex items-center gap-2 mb-3"><Youtube size={16} className="text-red-400" aria-hidden="true" /><span className="text-sm text-white">{t('custom.video')}</span></div>
+                <div className="flex items-center gap-2 mb-3"><Clapperboard size={16} className="text-red-400" aria-hidden="true" /><span className="text-sm text-white">{t('custom.video')}</span></div>
                 <input type="url" aria-label={t('custom.videoUrl')}
                   placeholder={t(isLocalMedia(profile.customVideoUrl) ? 'custom.localSaved' : 'custom.videoPlaceholder')}
                   value={isLocalMedia(profile.customVideoUrl) ? '' : (profile.customVideoUrl || '')}
                   onChange={(e) => update('customVideoUrl', e.target.value)}
-                  className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-red-400" />
+                  className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-hidden focus:border-red-400" />
                 <div className="flex gap-2 mt-2">
                   <label className="flex-1 px-3 py-2.5 bg-purple-500/20 text-purple-400 text-xs rounded-lg text-center cursor-pointer hover:bg-purple-500/30 flex items-center justify-center gap-1 focus-within:ring-2 focus-within:ring-purple-400">
                     <Upload size={12} aria-hidden="true" /> {t('custom.localFile')}
@@ -251,7 +251,7 @@ export const Settings = ({ profile, update, setProfile, media, uploadMedia, tier
                 <input type="range" min="0" max="100" value={Math.round(profile[key] * 100)} aria-label={label} onChange={(e) => update(key, e.target.value / 100)} className="w-full accent-indigo-500" />
               </div>
             ))}
-            <div className="p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20 space-y-3">
+            <div className="p-4 bg-linear-to-r from-purple-500/10 to-pink-500/10 rounded-xl border border-purple-500/20 space-y-3">
               <div className="flex items-center gap-2"><Music size={16} className="text-purple-400" aria-hidden="true" /><span className="text-sm text-white font-medium">{t('sound.custom')}</span></div>
               {[['customSoundTop', t('sound.top')], ['customSoundBottom', t('sound.bottom')], ['customAmbientSound', t('sound.customAmbient')]].map(([key, label]) => (
                 <div key={key}>

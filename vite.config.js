@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 // Intègre le JS et le CSS dans index.html : la page fonctionne aussi ouverte depuis le disque
 // (double-clic, file://), où les navigateurs bloquent le chargement de scripts séparés.
@@ -24,7 +25,7 @@ const inlineAssets = () => ({
 });
 
 export default defineConfig({
-  plugins: [react(), inlineAssets()],
+  plugins: [react(), tailwindcss(), inlineAssets()],
   base: './',
   build: {
     outDir: 'dist',
