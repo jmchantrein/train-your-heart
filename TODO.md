@@ -3,7 +3,6 @@
 ## À faire
 
 ### Déploiement
-- [ ] Activer Pages sur `train-your-heart` (Settings › Pages › Source : GitHub Actions)
 - [ ] Tester l'installation PWA sur un vrai Android, un iPhone et macOS (Safari › Ajouter au Dock)
 
 ### Validation sur appareils réels
@@ -54,6 +53,8 @@
 - [x] Code découpé : config, audio, session, breath, gpu, shaders `.glsl`, composants
 
 ### Internationalisation et nom (2026-11-29)
+- [x] Publication : dépôt `jmchantrein/train-your-heart`, un seul commit initial, site en ligne sur GitHub Pages
+- [x] Workflow : `checkout` et `setup-node` en v7 (Node 24, fin de l'avertissement Node 20)
 - [x] App renommée « Train your heart » (dépôt `train-your-heart`)
 - [x] FR/EN : textes de l'interface (`locales.js`), libellés de données bilingues (`config.js`), langue du navigateur + bouton FR/EN, `<html lang>` à jour
 - [x] Tests : mêmes clés et variables dans chaque langue, libellés de config complets, pluriels
