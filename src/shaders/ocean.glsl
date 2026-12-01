@@ -5,7 +5,7 @@
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
     float aspect = u_resolution.x / u_resolution.y;
-    float t = u_time * u_speed;
+    float t = u_time * u_speed * 2.5; // l'eau miroite nettement dès la vitesse minimale du réglage (20 %)
     vec2 p = vec2((uv.x - 0.5) * aspect, uv.y); // pixels carrés ; y = 1 : surface, y = 0 : fond
     float depth = 1.0 - uv.y;
     float zoom = clamp(1.3 / aspect, 1.0, 2.5); // écran étroit (téléphone) : motifs resserrés

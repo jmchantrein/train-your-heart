@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Play, Pause, Settings as SettingsIcon, ChevronLeft, Save, Trash2, Check, Heart, Maximize, Minimize, RotateCcw, Home, Download, Share } from 'lucide-react';
+import { Play, Pause, Settings as SettingsIcon, ChevronLeft, Save, Trash2, Check, Heart, Maximize, Minimize, RotateCcw, Home, Download, Share, EllipsisVertical } from 'lucide-react';
 import { THEME_PRESETS, DEFAULT_PROFILE, CURRENT_PROFILE_KEY, SAVED_PROFILES_KEY } from './config';
 import { useTier, detectGpu } from './gpu';
 import { putMedia, useMediaUrl, collectGarbage } from './mediaStore';
@@ -44,7 +44,7 @@ export default function App() {
   const [naming, setNaming] = useState(null); // nom en cours de saisie (enregistrer sous…)
   const [confirmDelete, setConfirmDelete] = useState(null);
   const install = useInstall();
-  const [iosHelp, setIosHelp] = useState(false);
+  const [installHelp, setInstallHelp] = useState(null); // 'ios' | 'android' : marche à suivre affichée
 
   const tier = useTier(profile.quality);
   const audio = useMemo(getAudioEngine, []);
@@ -232,6 +232,14 @@ export default function App() {
             <p className="text-white/70">{t('app.tagline')}</p>
             <p className="text-white/50 text-sm mt-1">{L(theme.name)} • {L(theme.description)}</p>
             <RenderBadge tier={tier} />
+            {/* En qualité Auto, seul le réglage système « réduire les animations » mène au palier minimal. */}
+            {profile.quality === 'auto' && tier === 'minimal' && (
+              <div className="mt-3 text-sm text-amber-100/90">
+                <p>{t('motion.reduced')}</p>
+                <button onClick={() => update('quality', detectGpu().software ? 'eco' : 'high')}
+                  className="mt-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/90">{t('motion.animate')}</button>
+              </div>
+            )}
           </div>
 
           <div className="bg-black/30 backdrop-blur-xl rounded-3xl p-6 mb-8 w-full max-w-md border border-white/10">
@@ -260,22 +268,24 @@ export default function App() {
             <button onClick={() => setView('profiles')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/80"><Heart size={18} aria-hidden="true" /> {t('nav.profiles')}</button>
           </div>
           {install.mode && (
-            <button onClick={install.mode === 'prompt' ? install.prompt : () => setIosHelp(true)}
-              className="flex items-center gap-2 mt-4 px-4 py-3 rounded-full text-sm text-white/60 hover:text-white hover:bg-white/10">
+            <button onClick={install.mode === 'prompt' ? install.prompt : () => setInstallHelp(install.mode)}
+              className="flex items-center gap-2 mt-4 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-sm text-white/80">
               <Download size={16} aria-hidden="true" /> {t('install.button')}
             </button>
           )}
-          {iosHelp && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50 backdrop-blur-xs" onClick={() => setIosHelp(false)}>
-              <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-6 max-w-sm w-full" role="dialog" aria-label={t('install.iosTitle')} onClick={(e) => e.stopPropagation()}>
-                <h2 className="text-xl font-light text-white mb-4">{t('install.iosTitle')}</h2>
+          {installHelp && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50 backdrop-blur-xs" onClick={() => setInstallHelp(null)}>
+              <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-6 max-w-sm w-full" role="dialog" aria-label={t('install.title')} onClick={(e) => e.stopPropagation()}>
+                <h2 className="text-xl font-light text-white mb-4">{t('install.title')}</h2>
                 <ol className="space-y-3 text-white/80 text-sm list-decimal list-inside">
-                  <li>{t('install.iosShare')} <Share size={16} className="inline align-text-bottom text-sky-300" aria-hidden="true" /></li>
-                  <li>{t('install.iosAdd')}</li>
-                  <li>{t('install.iosConfirm')}</li>
+                  <li>{t(`install.${installHelp}1`)} {installHelp === 'ios'
+                    ? <Share size={16} className="inline align-text-bottom text-sky-300" aria-hidden="true" />
+                    : <EllipsisVertical size={16} className="inline align-text-bottom text-sky-300" aria-hidden="true" />}</li>
+                  <li>{t(`install.${installHelp}2`)}</li>
+                  <li>{t(`install.${installHelp}3`)}</li>
                 </ol>
                 <p className="text-white/50 text-sm mt-4">{t('install.result')}</p>
-                <button onClick={() => setIosHelp(false)} className="mt-5 w-full py-3 bg-indigo-500 text-white rounded-xl">{t('common.ok')}</button>
+                <button onClick={() => setInstallHelp(null)} className="mt-5 w-full py-3 bg-indigo-500 text-white rounded-xl">{t('common.ok')}</button>
               </div>
             </div>
           )}
