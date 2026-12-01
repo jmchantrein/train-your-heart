@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Play, Pause, Settings as SettingsIcon, ChevronLeft, Save, Trash2, Check, Heart, Maximize, Minimize, RotateCcw, Home } from 'lucide-react';
+import { Play, Pause, Settings as SettingsIcon, ChevronLeft, Save, Trash2, Check, Heart, Maximize, Minimize, RotateCcw, Home, Download, Share } from 'lucide-react';
 import { THEME_PRESETS, DEFAULT_PROFILE, CURRENT_PROFILE_KEY, SAVED_PROFILES_KEY } from './config';
 import { useTier, detectGpu } from './gpu';
 import { putMedia, useMediaUrl, collectGarbage } from './mediaStore';
@@ -7,6 +7,7 @@ import { getAudioEngine } from './audio';
 import { Session } from './session';
 import { sessionPlan } from './breath';
 import { useI18n } from './i18n';
+import { useInstall } from './install';
 import { Background, Foreground } from './components/Background';
 import { Orb } from './components/Orb';
 import { SessionSidebar } from './components/Sidebar';
@@ -42,6 +43,8 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [naming, setNaming] = useState(null); // nom en cours de saisie (enregistrer sous…)
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const install = useInstall();
+  const [iosHelp, setIosHelp] = useState(false);
 
   const tier = useTier(profile.quality);
   const audio = useMemo(getAudioEngine, []);
@@ -256,6 +259,26 @@ export default function App() {
             <button onClick={() => setView('settings')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/80"><SettingsIcon size={18} aria-hidden="true" /> {t('nav.settings')}</button>
             <button onClick={() => setView('profiles')} className="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-full text-white/80"><Heart size={18} aria-hidden="true" /> {t('nav.profiles')}</button>
           </div>
+          {install.mode && (
+            <button onClick={install.mode === 'prompt' ? install.prompt : () => setIosHelp(true)}
+              className="flex items-center gap-2 mt-4 px-4 py-3 rounded-full text-sm text-white/60 hover:text-white hover:bg-white/10">
+              <Download size={16} aria-hidden="true" /> {t('install.button')}
+            </button>
+          )}
+          {iosHelp && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50 backdrop-blur-xs" onClick={() => setIosHelp(false)}>
+              <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-6 max-w-sm w-full" role="dialog" aria-label={t('install.iosTitle')} onClick={(e) => e.stopPropagation()}>
+                <h2 className="text-xl font-light text-white mb-4">{t('install.iosTitle')}</h2>
+                <ol className="space-y-3 text-white/80 text-sm list-decimal list-inside">
+                  <li>{t('install.iosShare')} <Share size={16} className="inline align-text-bottom text-sky-300" aria-hidden="true" /></li>
+                  <li>{t('install.iosAdd')}</li>
+                  <li>{t('install.iosConfirm')}</li>
+                </ol>
+                <p className="text-white/50 text-sm mt-4">{t('install.result')}</p>
+                <button onClick={() => setIosHelp(false)} className="mt-5 w-full py-3 bg-indigo-500 text-white rounded-xl">{t('common.ok')}</button>
+              </div>
+            </div>
+          )}
           {fullscreenButton('fixed top-4 right-4 p-3 bg-black/30 backdrop-blur-sm rounded-full text-white/60 hover:text-white hover:bg-black/50 transition-colors z-50')}
           <button onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} aria-label={t('lang.switch')} title={t('lang.switch')}
             className="fixed top-4 left-4 px-3 py-2.5 bg-black/30 backdrop-blur-sm rounded-full text-sm text-white/70 hover:text-white hover:bg-black/50 z-50">

@@ -4,6 +4,7 @@
 
 ### Déploiement
 - [ ] Tester l'installation PWA sur un vrai Android, un iPhone et macOS (Safari › Ajouter au Dock)
+- [ ] Vérifier le bouton « Installer l'application » de l'accueil sur un vrai Android (invite) et un iPhone (marche à suivre) : testé avec une invite simulée seulement
 
 ### Validation sur appareils réels
 - [ ] Mesurer les images/s sur un téléphone d'entrée de gamme avec GPU (le mode Auto devrait rester en Haute avec réduction adaptative)
@@ -78,3 +79,5 @@
 - [x] Oiseaux (phrases de 2 à 5 notes), goutte d'eau (hauteur montante), grillons (trains d'impulsions, deux insectes) : fini les glissandos façon « laser »
 - [x] Binaural : −4,5 dB (était l'ambiance la plus forte)
 
+### One-shots
+- [x] 2026-12-01 — Bouton « Installer l'application » sur l'accueil (invite du navigateur sur Android/Chromium, marche à suivre sur iPhone/iPad, masqué une fois installée)
