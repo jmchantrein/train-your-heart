@@ -68,3 +68,14 @@
     float halo = haloPx > 0.0 ? exp(-d / haloPx) * 0.25 : 0.0;
     return (smoothstep(sEff, 0.0, d) * (s * s) / (sEff * sEff) + halo) * twinkle;
   }
+
+  // Rayons de soleil en éventail depuis `sun` (hors cadre, au-dessus), dans un repère à pixels carrés.
+  // Deux bruits angulaires qui glissent en sens opposés : les rayons naissent, s'élargissent et s'effacent.
+  // density : nombre de rayons (à augmenter sur écran étroit, où l'éventail visible est plus fermé).
+  float sunRays(vec2 p, vec2 sun, float t, float density) {
+    vec2 d = p - sun;
+    float a = atan(d.x, -d.y);
+    float wide = noise(vec2(a * 7.0 * density + t * 0.21, t * 0.13));
+    float fine = noise(vec2(a * 19.0 * density - t * 0.33, 4.0 + t * 0.19));
+    return smoothstep(0.42, 0.95, wide * 0.65 + fine * 0.5);
+  }

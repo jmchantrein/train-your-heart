@@ -75,6 +75,9 @@ Les chemins sont relatifs (`base: './'`) : le site fonctionne à la racine d'un 
 
 ## Installation sur l'appareil
 
+Une fois installée, l'application s'ouvre en plein écran depuis son icône, sans barre de navigateur, y compris hors-ligne.
+L'accueil propose un bouton *Installer l'application* quand le navigateur le permet (Chrome, Edge, Samsung Internet) et, sur iPhone / iPad, affiche la marche à suivre. Le bouton disparaît une fois l'app installée. Par les menus du navigateur :
+
 - **Android** (Chrome) : menu ⋮ › *Installer l'application*
 - **iOS / iPadOS** (Safari) : Partager › *Sur l'écran d'accueil*
 - **macOS** : Safari › Fichier › *Ajouter au Dock*, ou Chrome › *Installer*
@@ -93,6 +96,7 @@ Les chemins sont relatifs (`base: './'`) : le site fonctionne à la racine d'un 
 | `src/components/` | Fond, orbe et trace, barre latérale, paramètres |
 | `src/orb2d.js` | Orbes en Canvas 2D (aperçus, repli sans WebGL) |
 | `src/config.js` | Thèmes, rythmes, sons, profil par défaut (libellés bilingues `{ fr, en }`) |
+| `src/install.js` | Bouton d'installation (invite du navigateur, ou marche à suivre sur iOS) |
 | `src/locales.js`, `src/i18n.jsx` | Textes de l'interface FR/EN, détection et choix de la langue |
 | `src/mediaStore.js` | Fichiers personnels dans IndexedDB |
 | `public/sw.js`, `public/manifest.webmanifest` | Hors-ligne, installation |

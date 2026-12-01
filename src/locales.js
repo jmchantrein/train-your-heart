@@ -16,6 +16,13 @@ export const MESSAGES = {
     'common.ok': 'OK',
     'common.delete': 'Supprimer',
 
+    'install.button': "Installer l'application",
+    'install.iosTitle': "Installer sur l'écran d'accueil",
+    'install.iosShare': 'Touchez le bouton Partager du navigateur',
+    'install.iosAdd': "Choisissez « Sur l'écran d'accueil »",
+    'install.iosConfirm': 'Touchez « Ajouter »',
+    'install.result': "L'application s'ouvre ensuite en plein écran depuis son icône, même hors-ligne.",
+
     'badge.noWebgl': 'Mode sans WebGL : fonds fixes',
     'badge.software': 'Sans GPU : qualité {q}',
     'badge.gpu': '⚡ GPU · qualité {q}',
@@ -168,6 +175,13 @@ export const MESSAGES = {
     'common.cancel': 'Cancel',
     'common.ok': 'OK',
     'common.delete': 'Delete',
+
+    'install.button': 'Install the app',
+    'install.iosTitle': 'Install on the Home Screen',
+    'install.iosShare': 'Tap the browser’s Share button',
+    'install.iosAdd': 'Choose “Add to Home Screen”',
+    'install.iosConfirm': 'Tap “Add”',
+    'install.result': 'The app then opens full screen from its icon, even offline.',
 
     'badge.noWebgl': 'No WebGL: still backgrounds',
     'badge.software': 'No GPU: {q} quality',
