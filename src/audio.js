@@ -30,7 +30,7 @@ export class AudioEngine {
       this.ambientGain.connect(this.master);
       this.master.connect(this.ctx.destination);
       this.cueBus = this.newCueBus();
-      this.noise = this.makeNoise(4);
+      this.noise = this.makeNoise(6);
       this.applyLevels(true);
     }
     if (this.ctx.state === 'suspended' && this.ctx.resume) this.ctx.resume();
@@ -71,12 +71,27 @@ export class AudioEngine {
   }
 
   // ---------------------------------------------------------------- sons de transition
+  // Bruit rose (−3 dB/octave, comme le vent, la pluie ou le ressac), stéréo décorrélé.
+  // La fin est fondue dans le début : la boucle n'a pas de raccord audible.
   makeNoise(seconds) {
-    const len = Math.floor(seconds * this.ctx.sampleRate);
-    const buf = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+    const rate = this.ctx.sampleRate, len = Math.floor(seconds * rate), fade = Math.floor(0.05 * rate);
+    const buf = this.ctx.createBuffer(2, len, rate);
     for (let ch = 0; ch < 2; ch++) {
+      const raw = new Float32Array(len + fade);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < raw.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.0990460;
+        b1 = 0.96300 * b1 + w * 0.2965164;
+        b2 = 0.57000 * b2 + w * 1.0526913;
+        raw[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+      }
       const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      d.set(raw.subarray(0, len));
+      for (let i = 0; i < fade; i++) {
+        const k = i / fade;
+        d[i] = raw[i] * Math.sqrt(k) + raw[len + i] * Math.sqrt(1 - k);
+      }
     }
     return buf;
   }
@@ -100,10 +115,11 @@ export class AudioEngine {
   playSynth(key, when, isTop = true, dest = this.transitionGain, level = 1) {
     const config = TRANSITION_SOUNDS[key];
     if (!config) return;
+    if (config.type === 'wave') return this.playWave(when, isTop, dest, level);
     const ctx = this.ctx;
     const t0 = Math.max(when, ctx.currentTime);
     const baseFreq = isTop ? config.baseFreq : config.baseFreq * 0.8;
-    const attack = config.type === 'noise' ? 0.3 : 0.02;
+    const attack = config.attack || 0.02;
     const decay = config.type === 'bowl' ? 0.5 : 0.2;
     const sustain = config.type === 'bowl' ? 0.7 : 0.4;
     const release = (config.type === 'bowl' ? 5 : 3) * (config.releaseScale || 1);
@@ -117,25 +133,41 @@ export class AudioEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, t0 + release);
       gain.connect(dest);
 
-      if (config.type === 'noise') {
-        const src = ctx.createBufferSource();
-        src.buffer = this.noise;
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(200 + Math.random() * 100, t0);
-        src.connect(filter);
-        filter.connect(gain);
-        src.start(t0, Math.random() * 2);
-        src.stop(t0 + release);
-      } else {
-        const osc = ctx.createOscillator();
-        osc.type = config.type === 'bell' || config.type === 'wood' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(baseFreq * harmonic, t0);
-        osc.connect(gain);
-        osc.start(t0);
-        osc.stop(t0 + release + 0.1);
-      }
+      const osc = ctx.createOscillator();
+      osc.type = config.type === 'bell' || config.type === 'wood' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(baseFreq * harmonic, t0);
+      osc.connect(gain);
+      osc.start(t0);
+      osc.stop(t0 + release + 0.1);
     });
+  }
+
+  // Petite vague : le souffle gonfle, s'éclaircit en déferlant, puis se retire en écume.
+  // Elle part un peu avant `when` pour déferler au moment du changement de phase.
+  // En haut (début d'expiration) elle est plus claire ; en bas, plus sourde.
+  playWave(when, isTop, dest, level) {
+    const ctx = this.ctx, bright = isTop ? 1 : 0.7, rise = 0.55;
+    const t0 = Math.max(when - rise, ctx.currentTime), end = t0 + 3.6;
+    const layer = (type, freqs, peak, peakAt, tau) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noise;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.Q.value = 0.5;
+      filter.frequency.setValueAtTime(freqs[0], t0);
+      filter.frequency.exponentialRampToValueAtTime(freqs[1], t0 + peakAt);
+      filter.frequency.exponentialRampToValueAtTime(freqs[2], end);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.setValueCurveAtTime(swellCurve(peak * level), t0, peakAt);
+      gain.gain.setTargetAtTime(0, t0 + peakAt, tau);
+      src.connect(filter); filter.connect(gain); gain.connect(dest);
+      src.start(t0, Math.random() * 4);
+      src.stop(end);
+    };
+    layer('lowpass', [300 * bright, 1900 * bright, 350], 0.45, rise, 0.55);       // corps de la vague
+    layer('highpass', [1500, 2200 * bright, 4000], 0.27, rise + 0.15, 0.8);        // écume qui se retire
   }
 
   playBuffer(buffer, when, dest = this.transitionGain) {
@@ -215,6 +247,7 @@ class AmbientVoice {
     this.bus.connect(engine.ambientGain);
     this.nodes = [];
     this.timers = [];
+    this.alive = true;
     this.media = null;
   }
 
@@ -229,7 +262,8 @@ class AmbientVoice {
     this.fadeTo(0, fade);
     const cleanup = () => {
       this.nodes.forEach((n) => { try { n.stop(); } catch (e) { /* déjà arrêté */ } });
-      this.timers.forEach(clearTimeout);
+      this.alive = false;
+      this.timers.forEach(clearInterval);
       this.media?.pause();
       this.bus.disconnect();
     };
@@ -252,10 +286,24 @@ class AmbientVoice {
     const ctx = this.ctx, now = ctx.currentTime;
     const osc = (type, freq) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, now); this.nodes.push(o); return o; };
     const gain = (v, dest) => { const g = ctx.createGain(); g.gain.setValueAtTime(v, now); g.connect(dest); return g; };
+    const pan = (v, dest = this.bus) => { const p = ctx.createStereoPanner(); p.pan.setValueAtTime(v, now); p.connect(dest); return p; };
     // Modulation : un LFO de sortie ±1 passe par un gain = amplitude voulue, ajouté à la valeur de base.
-    const modulate = (param, rate, depth) => { const l = osc('sine', rate); l.connect(gain(depth, param)); l.start(); };
+    const modulate = (param, rate, depth, type = 'sine') => { const l = osc(type, rate); l.connect(gain(depth, param)); l.start(); };
+    // Variation d'allure naturelle : deux LFO de périodes sans rapport simple (jamais deux fois le même mouvement).
+    const wander = (param, rate, depth) => { modulate(param, rate, depth * 0.6); modulate(param, rate * 1.618, depth * 0.4); };
+    // Note de nappe : une sinusoïde et deux voisines à peine désaccordées, à gauche et à droite.
+    // Leurs battements très lents font respirer le son, au lieu d'un ton fixe de machine.
+    const padNote = (freq, level, dest = this.bus) => {
+      [[0, 0.7, 0], [0.07 + Math.random() * 0.05, 0.18, -0.7], [-0.11 - Math.random() * 0.05, 0.18, 0.7]].forEach(([detune, amp, side]) => {
+        const o = osc('sine', freq + detune);
+        o.connect(gain(level * amp, side ? pan(side, dest) : dest));
+        o.start();
+      });
+    };
 
     if (config.type === 'layered-noise') {
+      const out = gain(1, this.bus);
+      if (config.gusts) wander(out.gain, config.gusts.rate, config.gusts.depth);
       config.layers.forEach((layer) => {
         const src = ctx.createBufferSource();
         src.buffer = this.engine.noise;
@@ -264,84 +312,166 @@ class AmbientVoice {
         filter.type = layer.filter;
         filter.frequency.setValueAtTime(layer.freq, now);
         if (layer.Q) filter.Q.setValueAtTime(layer.Q, now);
-        if (config.modulation) modulate(filter.frequency, config.modulation.rate, layer.freq * config.modulation.depth);
+        if (config.modulation) wander(filter.frequency, config.modulation.rate, layer.freq * config.modulation.depth);
         src.connect(filter);
-        filter.connect(gain(layer.gain, this.bus));
+        filter.connect(gain(layer.gain, out));
         src.start(now, Math.random() * 4);
         this.nodes.push(src);
       });
-      if (config.birds) this.repeat(config.birds.interval, 1500, () => this.chirp(config.birds.freqRange));
+      if (config.birds) this.repeat(config.birds.interval, config.birds.interval * 1.5, () => this.chirp(config.birds.freqRange));
       if (config.waterDrop) this.repeat(config.waterDrop.interval, 2000, () => this.drop());
       if (config.crickets) {
-        // Stridulation : volume qui oscille entre 0 et `level` à `rate` Hz.
-        const level = 0.03;
-        const g = gain(level / 2, this.bus);
-        const c = osc('sine', config.crickets.freq);
-        c.connect(g);
-        c.start();
-        modulate(g.gain, config.crickets.rate, level / 2);
+        // Grillons : trains de brèves impulsions (stridulation) séparés de silences, deux insectes à des rythmes différents.
+        config.crickets.forEach(({ freq, pulse, chirp, side }) => {
+          const level = 0.04;
+          const pulsed = gain(0.5, pan(side));          // impulsions : 0 → 1
+          modulate(pulsed.gain, pulse, 0.5);
+          const gate = gain(0, pulsed);                 // train : ouvert quand le LFO dépasse 0,8 (un cinquième du temps)
+          const shaper = ctx.createWaveShaper();
+          shaper.curve = Float32Array.from({ length: 41 }, (_, i) => Math.min(1, Math.max(0, (i / 20 - 1 - 0.7) / 0.2)));
+          const lfo = osc('sine', chirp);
+          lfo.connect(shaper);
+          shaper.connect(gain(level, gate.gain));
+          lfo.start();
+          const c = osc('sine', freq);
+          c.connect(gate);
+          c.start();
+        });
       }
+    } else if (config.type === 'surf') {
+      this.startSurf();
     } else if (config.type === 'drone') {
       config.frequencies.forEach((freq, i) => {
-        const g = gain(0.25 / (i + 1), this.bus);
-        const o = osc(config.waveform, freq);
-        o.connect(g);
-        o.start();
-        modulate(g.gain, 0.02 + i * 0.01, 0.15 / (i + 1));
+        const g = gain(1, this.bus);
+        padNote(freq, config.level / Math.sqrt(i + 1), g);
+        modulate(g.gain, 0.02 + i * 0.01, 0.45); // chaque note enfle et s'efface à son rythme
       });
     } else if (config.type === 'binaural') {
-      [[-1, config.baseFreq], [1, config.baseFreq + config.beatFreq]].forEach(([pan, freq]) => {
-        const p = ctx.createStereoPanner();
-        p.pan.setValueAtTime(pan, now);
-        p.connect(this.bus);
+      [[-1, config.baseFreq], [1, config.baseFreq + config.beatFreq]].forEach(([side, freq]) => {
         const o = osc('sine', freq);
-        o.connect(gain(0.3, p));
+        o.connect(gain(0.18, pan(side)));
         o.start();
       });
     } else if (config.type === 'tone') {
-      const base = config.volume || 0.1;
-      const g = gain(base, this.bus);
-      const o = osc(config.waveform, config.frequency);
-      o.connect(g);
-      o.start();
-      modulate(g.gain, 0.1, base * 0.2); // trémolo doux : ±20 %
+      padNote(config.frequency, config.volume || 0.1);
     }
   }
 
-  // Événement aléatoire récurrent (intervalle tiré à chaque fois).
-  repeat(interval, jitter, fn) {
-    const next = () => {
-      const id = setTimeout(() => { fn(); next(); }, interval + Math.random() * jitter);
-      this.timers.push(id);
-      if (this.timers.length > 50) this.timers.splice(0, 40);
+  // ---------------------------------------------------------------- ressac
+  // Fond de mer continu + vagues programmées à l'avance sur l'horloge audio. Chaque vague : un grondement qui enfle
+  // et s'éclaircit (lame qui approche), le déferlement, puis l'écume qui se retire en sifflant, plus longue à s'éteindre.
+  // Durée, force, timbre et position stéréo sont tirés au sort ; deux voix alternent pour que les vagues se chevauchent.
+  startSurf() {
+    const ctx = this.ctx, now = ctx.currentTime;
+    const chain = (type, freq, dest) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.engine.noise;
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.Q.value = 0.5;
+      filter.frequency.setValueAtTime(freq, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, now);
+      src.connect(filter); filter.connect(g); g.connect(dest);
+      src.start(now, Math.random() * 5);
+      this.nodes.push(src);
+      return { filter, gain: g };
     };
-    next();
+    const bed = chain('lowpass', 500, this.bus); // mer au loin
+    bed.gain.gain.setValueAtTime(0.1, now);
+    this.surf = {
+      next: now + 0.2, index: 0,
+      voices: [0, 1].map(() => {
+        const pan = ctx.createStereoPanner();
+        pan.connect(this.bus);
+        return { pan, body: chain('lowpass', 250, pan), foam: chain('highpass', 1500, pan) };
+      }),
+    };
+    this.scheduleSurf(now + SURF_AHEAD);
+    this.timers.push(setInterval(() => this.alive && this.scheduleSurf(ctx.currentTime + SURF_AHEAD), 2000));
   }
 
+  // Programme les vagues qui commencent avant `until` (horloge audio).
+  scheduleSurf(until) {
+    const s = this.surf, rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+    while (s && s.next < until) {
+      const t0 = s.next, v = s.voices[s.index++ % 2];
+      const rise = rnd(2.6, 4.2), fall = rnd(5, 7), end = t0 + rise + fall;
+      const force = rnd(0.5, 1), bright = rnd(0.8, 1.25);
+      const tBreak = t0 + rise;
+      // Corps : grave et lointain, puis plus fort et plus clair jusqu'au déferlement
+      v.body.gain.gain.setValueCurveAtTime(swellCurve(force * 0.55), t0, rise);
+      v.body.gain.gain.setTargetAtTime(0, tBreak, fall / 4.5);
+      v.body.filter.frequency.setValueAtTime(220, t0);
+      v.body.filter.frequency.exponentialRampToValueAtTime(1500 * bright, tBreak);
+      v.body.filter.frequency.exponentialRampToValueAtTime(300, end);
+      // Écume : naît au déferlement, s'amincit vers l'aigu en se retirant
+      v.foam.gain.gain.setValueCurveAtTime(swellCurve(force * 0.3, 4), t0, rise + 0.25);
+      v.foam.gain.gain.setTargetAtTime(0, tBreak + 0.25, fall / 3);
+      v.foam.filter.frequency.setValueAtTime(1300, t0);
+      v.foam.filter.frequency.setValueAtTime(1300, tBreak);
+      v.foam.filter.frequency.exponentialRampToValueAtTime(3200 * bright, end);
+      // La vague longe le rivage
+      const from = rnd(-0.6, 0.6);
+      v.pan.pan.setValueAtTime(from, t0);
+      v.pan.pan.linearRampToValueAtTime(from + rnd(-0.35, 0.35), end);
+      s.next = t0 + rnd(7.5, 12);
+    }
+  }
+
+  // Événement aléatoire récurrent (intervalle tiré à chaque fois), jusqu'à l'arrêt de la voix.
+  repeat(interval, jitter, fn) {
+    setTimeout(() => {
+      if (!this.alive) return;
+      fn();
+      this.repeat(interval, jitter, fn);
+    }, interval + Math.random() * jitter);
+  }
+
+  // Chant d'oiseau : une courte phrase de 2 à 5 notes sifflées, glissant vers le haut ou le bas, quelque part dans l'espace.
   chirp([lo, hi]) {
-    const ctx = this.ctx, t = ctx.currentTime;
-    const freq = lo + Math.random() * (hi - lo);
+    const ctx = this.ctx;
+    const base = lo + Math.random() * (hi - lo);
+    const level = 0.04 + Math.random() * 0.05;
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = Math.random() * 1.6 - 0.8;
+    pan.connect(this.bus);
+    let t = ctx.currentTime + 0.02;
+    for (let n = 2 + Math.floor(Math.random() * 4); n > 0; n--) {
+      const dur = 0.06 + Math.random() * 0.08;
+      const from = base * (0.9 + Math.random() * 0.2);
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(from * (Math.random() < 0.6 ? 1.22 : 0.85), t + dur);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(level, t + dur * 0.3);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g); g.connect(pan);
+      o.start(t); o.stop(t + dur + 0.02);
+      t += dur + 0.03 + Math.random() * 0.09;
+    }
+  }
+
+  // Goutte d'eau : note brève dont la hauteur monte (la bulle qui se referme), vite éteinte.
+  drop() {
+    const ctx = this.ctx, t = ctx.currentTime + 0.02;
+    const freq = 700 + Math.random() * 900;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(freq * 0.8, t + 0.15);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.6, t + 0.07);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.12, t + 0.03);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
     o.connect(g); g.connect(this.bus);
-    o.start(t); o.stop(t + 0.3);
-  }
-
-  drop() {
-    const ctx = this.ctx, t = ctx.currentTime;
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(800 + Math.random() * 400, t);
-    o.frequency.exponentialRampToValueAtTime(200, t + 0.15);
-    g.gain.setValueAtTime(0.15, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    o.connect(g); g.connect(this.bus);
-    o.start(t); o.stop(t + 0.4);
+    o.start(t); o.stop(t + 0.25);
   }
 }
+
+const SURF_AHEAD = 14; // secondes de vagues programmées à l'avance (les minuteries ralentissent en arrière-plan)
+
+// Montée d'une vague : lente d'abord, puis de plus en plus rapide jusqu'au sommet.
+const swellCurve = (peak, power = 2.2) => Float32Array.from({ length: 48 }, (_, i) => peak * (i / 47) ** power);
 
 let engine = null;
 export const getAudioEngine = () => (engine ??= new AudioEngine());

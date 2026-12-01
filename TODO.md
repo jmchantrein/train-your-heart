@@ -9,6 +9,7 @@
 - [ ] Mesurer les images/s sur un téléphone d'entrée de gamme avec GPU (le mode Auto devrait rester en Haute avec réduction adaptative)
 - [ ] iPhone : son avec le bouton silencieux activé (`navigator.audioSession`), ambiance personnelle via Web Audio
 - [ ] Android : signaux sonores écran verrouillé ou app en arrière-plan
+- [ ] Écouter les sons refaits le 2026-12-01 (ressac, signal « vague », nappe céleste, vent, oiseaux, grillons, goutte) au casque et sur haut-parleur de téléphone : réglés par mesure (niveaux, spectre, enveloppe), pas à l'oreille
 
 ### Plus tard (sur demande)
 - [ ] Mode yeux fermés : souffle sonore qui suit la respiration, vibration aux changements de phase (Android)
@@ -63,3 +64,17 @@
 - [x] 2026-11-29 — Dernières versions : React 19, Vite 8, Tailwind 4 (plugin Vite, styles de base en `@layer base`), lucide 1.x (icône YouTube remplacée), deploy-pages v5, Node 24 en CI
 - [x] 2026-11-29 — Review complète (code, audio mesuré, UI mobile)
 - [x] 2026-11-29 — Page blanche au double-clic : JS/CSS intégrés dans `dist/index.html` (fonctionne en file://), message explicite sur le gabarit source
+
+### Réalisme des fonds, traînée et sons (2026-12-01)
+- [x] Océan : scène remise à l'endroit (lumière en haut), rayons en éventail depuis un soleil hors cadre, inclinés et mouvants ; surface vue du dessous ; shader 25 % moins coûteux (mesuré en rendu logiciel)
+- [x] Jungle : rais de soleil inclinés depuis la canopée (étaient verticaux, fixes et plus forts au sol) ; Désert : dunes en bas, ciel en haut (scène inversée)
+- [x] Traînée de l'orbe : ruban continu à largeur et opacité progressives (les raccords entre tranches formaient des points qui glissaient)
+- [x] Thème par défaut : Océan (fond, ambiance « Bord de mer », signal « Vague »)
+- [x] Ambiance « Bord de mer » : vagues programmées sur l'horloge audio (montée, déferlement, écume qui se retire), durée/force/timbre/stéréo aléatoires, toutes les 7,5 à 12 s
+- [x] Signal « Vague » : vraie petite vague qui déferle au changement de phase (était un grondement 15 dB sous les autres signaux)
+- [x] « Drone spatial » → « Nappe céleste » : accord ouvert, notes à peine désaccordées qui enflent chacune à leur rythme, sans le 55 Hz ; −12 dB. Même traitement pour « Om terrestre » et les notes tenues
+- [x] Signal « Cosmique » : quintes empilées à la place d'un triton, attaque adoucie
+- [x] Bruit rose bouclé sans raccord pour toutes les ambiances (moins de souffle aigu) ; vent en rafales irrégulières ; niveaux réalignés par mesure
+- [x] Oiseaux (phrases de 2 à 5 notes), goutte d'eau (hauteur montante), grillons (trains d'impulsions, deux insectes) : fini les glissandos façon « laser »
+- [x] Binaural : −4,5 dB (était l'ambiance la plus forte)
+

@@ -117,7 +117,7 @@ export const Orb = ({ getFrame, cycleDuration, orbStyle = 'classic', orbSize = 0
       if (p.showTrace && samples.length > 1) {
         const pts = samples.map((s) => [orbX - (t - s.t) * speed, centerY - s.v * amplitude]);
         pts.push([orbX, y]);
-        drawTrace(traceCtx, pts, p.orbColor);
+        drawTrace(traceCtx, pts, p.orbColor, orbX);
       }
     };
     raf = requestAnimationFrame(frame);
@@ -138,42 +138,58 @@ export const Orb = ({ getFrame, cycleDuration, orbStyle = 'classic', orbSize = 0
   );
 };
 
-// Trace dessinée par tranches (épaisseur et opacité croissantes vers la tête), sans filtre de flou :
-// une dizaine de tracés au lieu d'un par segment.
-const BUCKETS = 10;
-function drawTrace(ctx, pts, hex) {
+// Trace : un ruban continu (polygone) dont la largeur et l'opacité croissent du bord gauche vers l'orbe.
+// L'abscisse suit le temps : un simple dégradé horizontal donne le fondu, sans raccord visible ni filtre de flou.
+const HALF_WIDTH = 4; // demi-largeur à la tête, px
+function drawTrace(ctx, pts, hex, headX) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const n = pts.length;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const path = (from, to) => {
-    ctx.beginPath();
-    ctx.moveTo(pts[from][0], pts[from][1]);
-    for (let i = from + 1; i <= to; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-  };
-  for (let k = 0; k < BUCKETS; k++) {
-    const from = Math.floor((k * (n - 1)) / BUCKETS);
-    const to = Math.floor(((k + 1) * (n - 1)) / BUCKETS);
-    if (to <= from) continue;
-    const f = (k + 1) / BUCKETS;
-    const lift = Math.floor(60 * f);
-    // lueur large et diffuse sur la partie récente
-    if (k >= BUCKETS - 3) {
-      path(from, to);
-      ctx.strokeStyle = `rgba(${r},${g},${b},${0.12 * f})`;
-      ctx.lineWidth = 8 * 2.5 * f;
-      ctx.stroke();
+  // Par point : normale (perpendiculaire à la courbe) et demi-largeur de base, affinée au tout début de la trace.
+  const nx = new Float32Array(n), ny = new Float32Array(n), w = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], c = pts[Math.min(n - 1, i + 1)];
+    const dx = c[0] - a[0], dy = c[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    nx[i] = -dy / len; ny[i] = dx / len;
+    const f = Math.min(1, Math.max(0, pts[i][0] / headX));
+    w[i] = (0.06 + 0.94 * f * f) * Math.min(1, i / 8);
+  }
+  // Bord lissé : courbes passant par les milieux des segments.
+  const edge = (k, from, to, step) => {
+    let px = pts[from][0] + nx[from] * w[from] * k, py = pts[from][1] + ny[from] * w[from] * k;
+    ctx.lineTo(px, py);
+    for (let i = from + step; i !== to + step; i += step) {
+      const x = pts[i][0] + nx[i] * w[i] * k, y = pts[i][1] + ny[i] * w[i] * k;
+      ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+      px = x; py = y;
     }
-    path(from, to);
-    ctx.strokeStyle = `rgba(${Math.min(255, r + lift)},${Math.min(255, g + lift)},${Math.min(255, b + lift)},${0.15 + 0.7 * f})`;
-    ctx.lineWidth = 0.5 + 7.5 * f * f;
-    ctx.stroke();
-  }
-  // cœur lumineux à la tête
-  if (n > 3) {
-    path(n - 4, n - 1);
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-  }
+    ctx.lineTo(px, py);
+  };
+  const head = pts[n - 1], angle = Math.atan2(ny[n - 1], nx[n - 1]);
+  const ribbon = (halfWidth, lift, alpha) => {
+    const grad = ctx.createLinearGradient(0, 0, headX, 0);
+    const col = [r, g, b].map((c) => Math.min(255, c + lift)).join(',');
+    grad.addColorStop(0, `rgba(${r},${g},${b},0)`);
+    grad.addColorStop(1, `rgba(${col},${alpha})`);
+    ctx.beginPath();
+    edge(halfWidth, 0, n - 1, 1);
+    ctx.arc(head[0], head[1], halfWidth * w[n - 1], angle, angle + Math.PI, true); // tête arrondie
+    edge(-halfWidth, n - 1, 0, -1);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  };
+  ribbon(HALF_WIDTH * 3.2, 0, 0.1);  // lueur large
+  ribbon(HALF_WIDTH * 1.8, 20, 0.16); // lueur proche
+  ribbon(HALF_WIDTH, 60, 0.85);       // corps
+  // cœur clair, qui s'allume vers la tête
+  const core = ctx.createLinearGradient(headX * 0.7, 0, headX, 0);
+  core.addColorStop(0, 'rgba(255,255,255,0)');
+  core.addColorStop(1, 'rgba(255,255,255,0.55)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  edge(0, 0, n - 1, 1);
+  ctx.strokeStyle = core;
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.stroke();
 }

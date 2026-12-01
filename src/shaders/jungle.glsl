@@ -5,14 +5,12 @@
     
     vec3 col = mix(vec3(0.01, 0.03, 0.01), vec3(0.03, 0.08, 0.04), uv.y);
     
-    // Light shafts
-    for (int i = 0; i < 6; i++) {
-      float fi = float(i);
-      float shaftX = 0.15 + fi * 0.15 + sin(t * 0.08 + fi) * 0.02;
-      float shaft = smoothstep(0.03, 0.0, abs(uv.x - shaftX)) * (1.0 - uv.y) * 0.2;
-      col += vec3(0.2, 0.4, 0.15) * shaft;
-    }
-    
+    // Rais de soleil qui percent la canopée (en haut à gauche, hors cadre) et se perdent vers le sol
+    float aspect = u_resolution.x / u_resolution.y;
+    vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
+    vec2 sun = vec2(-0.3 * aspect + 0.08 * sin(t * 0.05), 1.5);
+    col += vec3(0.22, 0.4, 0.14) * sunRays(p, sun, t * 0.5, clamp(1.3 / aspect, 1.0, 2.5)) * smoothstep(0.0, 0.9, uv.y) * 0.45;
+
     // Mist
     float mist = fbm3(vec2(uv.x * 3.0 + t * 0.05, uv.y * 2.0));
     col += vec3(0.1, 0.2, 0.1) * mist * smoothstep(0.6, 0.3, uv.y) * 0.2;

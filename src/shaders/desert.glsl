@@ -1,5 +1,6 @@
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+    uv.y = 1.0 - uv.y; // scène décrite de haut en bas : ciel (0) → dunes (1)
     float t = u_time * u_speed;
     
     vec3 col = mix(vec3(0.02, 0.02, 0.06), vec3(0.05, 0.04, 0.1), uv.y * 0.7);
