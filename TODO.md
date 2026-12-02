@@ -5,6 +5,7 @@
 ### Déploiement
 - [ ] Tester l'installation PWA sur un vrai Android, un iPhone et macOS (Safari › Ajouter au Dock)
 - [ ] Vérifier le bouton « Installer l'application » de l'accueil sur un vrai Android (invite) et un iPhone (marche à suivre) : testé avec une invite simulée seulement
+- [ ] Fond figé signalé sur Android (2026-12-01) : confirmer la cause sur l'appareil — badge « qualité minimale » + avis « réduire les animations » sur l'accueil ?
 
 ### Validation sur appareils réels
 - [ ] Mesurer les images/s sur un téléphone d'entrée de gamme avec GPU (le mode Auto devrait rester en Haute avec réduction adaptative)
@@ -13,6 +14,8 @@
 - [ ] Écouter les sons refaits le 2026-12-01 (ressac, signal « vague », nappe céleste, vent, oiseaux, grillons, goutte) au casque et sur haut-parleur de téléphone : réglés par mesure (niveaux, spectre, enveloppe), pas à l'oreille
 
 ### Plus tard (sur demande)
+- [ ] Aurores et Cosmos quasi immobiles à la vitesse par défaut (20 %) : 0,3 % et 0,1 % des pixels changent en 5 s (mesuré) — relever la vitesse par défaut ou l'échelle du réglage
+- [ ] Orbe Lotus très petit par rapport aux autres styles
 - [ ] Mode yeux fermés : souffle sonore qui suit la respiration, vibration aux changements de phase (Android)
 - [ ] Rappels « 365 » (3 fois/jour, 5 min)
 - [ ] Historique minimal des séances
@@ -81,3 +84,7 @@
 
 ### One-shots
 - [x] 2026-12-01 — Bouton « Installer l'application » sur l'accueil (invite du navigateur sur Android/Chromium, marche à suivre sur iPhone/iPad, masqué une fois installée)
+- [x] 2026-12-01 — Orbe classique refait (sphère lumineuse éclairée d'en haut, bord lissé, couronne, léger gonflement à l'inspiration) ; reflets remis en haut et bords lissés sur Eau et Cristal
+- [x] 2026-12-01 — Océan 2,5× plus vif (mouvement net dès la vitesse minimale du réglage)
+- [x] 2026-12-01 — « Réduire les animations » : l'accueil explique le fond figé et propose de l'animer quand même
+- [x] 2026-12-01 — Installation sur Android : bouton toujours présent, marche à suivre par le menu tant que le navigateur n'a pas fourni son invite

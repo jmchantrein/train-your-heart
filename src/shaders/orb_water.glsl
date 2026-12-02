@@ -41,7 +41,7 @@
       normal = normalize(normal);
       
       // Light from top-left
-      vec3 lightDir = normalize(vec3(-0.4, -0.5, 1.0));
+      vec3 lightDir = normalize(vec3(-0.4, 0.5, 1.0));
       float diffuse = max(0.0, dot(normal, lightDir));
       
       // Fresnel - water is more reflective at edges
@@ -66,12 +66,12 @@
       waterCol += vec3(0.8, 0.95, 1.0) * fresnel * 0.5;
       
       // Main specular highlight
-      vec2 hlPos = vec2(-0.25, -0.28) * radius;
+      vec2 hlPos = vec2(-0.25, 0.28) * radius;
       float hl = smoothstep(radius * 0.3, 0.0, length(p - hlPos));
       waterCol += vec3(1.0) * hl * 0.85;
       
       // Secondary smaller highlight
-      vec2 hl2Pos = vec2(-0.15, -0.4) * radius;
+      vec2 hl2Pos = vec2(-0.15, 0.4) * radius;
       float hl2 = smoothstep(radius * 0.15, 0.0, length(p - hl2Pos));
       waterCol += vec3(1.0) * hl2 * 0.5;
       
@@ -79,7 +79,8 @@
       float rim = smoothstep(radius * 0.7, radius, dist);
       waterCol += vec3(0.5, 0.8, 1.0) * rim * 0.3;
       
-      col = vec4(waterCol, 0.92);
+      // Bord adouci sur un pixel et demi
+      col = mix(col, vec4(waterCol, 0.92), smoothstep(radius, radius - 1.5 / u_resolution.y, dist));
     }
     
     gl_FragColor = col;

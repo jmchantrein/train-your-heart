@@ -76,7 +76,7 @@ Les chemins sont relatifs (`base: './'`) : le site fonctionne à la racine d'un 
 ## Installation sur l'appareil
 
 Une fois installée, l'application s'ouvre en plein écran depuis son icône, sans barre de navigateur, y compris hors-ligne.
-L'accueil propose un bouton *Installer l'application* quand le navigateur le permet (Chrome, Edge, Samsung Internet) et, sur iPhone / iPad, affiche la marche à suivre. Le bouton disparaît une fois l'app installée. Par les menus du navigateur :
+L'accueil propose un bouton *Installer l'application* : il déclenche l'invite du navigateur quand elle existe (Chrome, Edge, Samsung Internet ; sur Android, Chrome ne la fournit qu'après une trentaine de secondes), sinon il affiche la marche à suivre sur Android et sur iPhone / iPad. Le bouton disparaît une fois l'app installée. Par les menus du navigateur :
 
 - **Android** (Chrome) : menu ⋮ › *Installer l'application*
 - **iOS / iPadOS** (Safari) : Partager › *Sur l'écran d'accueil*

@@ -30,7 +30,7 @@
       vec3 normal = normalize(vec3(p, z));
       
       // Light direction (top-left)
-      vec3 lightDir = normalize(vec3(-0.5, -0.5, 1.0));
+      vec3 lightDir = normalize(vec3(-0.5, 0.5, 1.0));
       float diffuse = max(0.0, dot(normal, lightDir));
       
       // Fresnel effect for glass-like edge
@@ -52,11 +52,12 @@
       crystalCol += vec3(1.0) * sparkle * 0.8;
       
       // Highlight
-      vec2 hlPos = vec2(-0.3, -0.3) * radius;
+      vec2 hlPos = vec2(-0.3, 0.3) * radius;
       float hl = smoothstep(radius * 0.35, 0.0, length(p - hlPos));
       crystalCol += vec3(1.0) * hl * 0.9;
       
-      col = vec4(crystalCol, 1.0);
+      // Bord adouci sur un pixel et demi
+      col = mix(col, vec4(crystalCol, 1.0), smoothstep(radius, radius - 1.5 / u_resolution.y, dist));
     }
     
     gl_FragColor = col;
